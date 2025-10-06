@@ -1,0 +1,31 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+
+# Step 1: Load the Iris dataset
+iris = load_iris()
+X = iris.data  # (150 samples, 4 features)
+y = iris.target  # class labels
+target_names = iris.target_names
+
+# Step 2: Center the data (subtract mean from each column/feature)
+X_centered = X - np.mean(X, axis=0)
+
+# Step 3: Perform SVD
+U, S, VT = np.linalg.svd(X_centered, full_matrices=False)
+
+# Step 4: Project onto top-2 principal components (columns of V)
+k = 2
+X_pca = X_centered @ VT.T[:, :k]
+
+# Step 5: Plot the 2D projection
+plt.figure(figsize=(8,6))
+for i, target_name in enumerate(target_names):
+    plt.scatter(X_pca[y == i, 0], X_pca[y == i, 1], label=target_name, alpha=0.7)
+
+plt.xlabel("PC 1 (1st principal component)")
+plt.ylabel("PC 2 (2nd principal component)")
+plt.title("Iris Dataset Projected onto Top 2 Principal Components (SVD-based PCA)")
+plt.legend()
+plt.grid(True)
+plt.show()
